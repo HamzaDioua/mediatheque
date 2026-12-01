@@ -32,9 +32,9 @@
 ## Hypothèses métier (à ajuster)
 | Formule | Prêts simultanés | Durée | Prolongations | Réservations | Pénalité / jour |
 |---|---|---|---|---|---|
-| Découverte | 3 | 14 j | 1 (+7 j) | 2 | 0,10 € |
-| Standard | 6 | 21 j | 1 (+14 j) | 4 | 0,20 € |
-| Premium | 10 | 28 j | 2 (+14 j) | 6 | 0,20 € |
+| Découverte | 3 | 14 j | 1 (+7 j) | 2 | 0,10 $ |
+| Standard | 6 | 21 j | 1 (+14 j) | 4 | 0,20 $ |
+| Premium | 10 | 28 j | 2 (+14 j) | 6 | 0,20 $ |
 
 - Pénalité de retard = jours de retard × tarif de la formule, plafonnée au prix de remplacement.
 - Un adhérent avec des pénalités impayées au-dessus d'un seuil, ou dont l'abonnement est expiré, ne peut plus emprunter.
