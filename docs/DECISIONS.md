@@ -1,23 +1,33 @@
 # Journal des décisions
 
-> Chaque réponse ci-dessous est une PROPOSITION de départ. Relisez, adoptez ou changez, puis datez et signez-la de votre raisonnement.
-
-## 2026-11-30 — Réponses aux « Questions à trancher »
+## 2026-12-01 — Réponses aux « Questions à trancher »
 
 ### 1. Deux éditions d'un même roman sont-elles la même œuvre ?
-Proposition : oui, via `Work` (œuvre) → `Edition`. Les réservations visent l'édition : une édition poche et une édition grand format restent distinctes pour l'adhérent (ISBN, support, langue). Compromis : l'œuvre sert surtout au catalogue et aux statistiques.
+**Décision :** une œuvre peut avoir plusieurs éditions ; je sépare `Work` et `Edition`.
+**Pourquoi :** le prix de remplacement et l'ISBN dépendent de l'édition, et un adhérent réserve une version précise.
+**Compromis :** une table de plus à gérer, et le rattachement d'une édition à la bonne œuvre reste manuel.
 
 ### 2. Réserver un document disponible uniquement dans l'autre site ?
-Proposition : oui. La réservation indique un site de retrait ; si l'exemplaire est ailleurs, un `Transfer` est créé et l'exemplaire passe IN_TRANSIT. Compromis : délai de transfert, assumé et affiché à l'adhérent.
+**Décision :** j'accepte la réservation ; un transfert amène l'exemplaire vers le site de retrait choisi.
+**Pourquoi :** l'adhérent n'a pas à se déplacer, et le réseau de sites sert justement à mutualiser les documents.
+**Compromis :** un délai de transport que l'adhérent doit connaître, et une entité de plus à gérer (`Transfer`).
+**Statut d'implémentation :** à compléter en fin de projet (implémenté / modélisé seulement).
 
 ### 3. Combien de temps un document réservé reste-t-il mis de côté ?
-Proposition : 5 jours après passage à READY (valeur configurable). Passé ce délai : réservation EXPIRED, document proposé au suivant de la file. Un traitement planifié (commande Symfony) applique l'expiration.
+**Décision :** un document réservé reste mis de côté 5 jours à partir du moment où il est prêt ; ensuite la réservation expire et le document passe au suivant.
+**Pourquoi :** 5 jours laissent le temps de venir (week-end compris) sans bloquer longtemps les autres adhérents.
+**Compromis :** un adhérent absent plus de 5 jours perd sa place, et il faut une commande planifiée pour appliquer l'expiration.
 
 ### 4. Auteurs multiples, traducteurs, illustrateurs ?
-Proposition : entité `Contribution` (personne, édition, rôle, position). Les rôles sont une énumération.
+**Décision :** je crée une entité `Contribution` qui relie une personne à une édition avec un rôle et un ordre d'affichage.
+**Pourquoi :** une édition a souvent plusieurs contributeurs de rôles différents (auteur, traducteur, illustrateur), et un champ texte ne permet ni de les distinguer ni de les rechercher.
+**Compromis :** deux tables de plus (`Contributor` et `Contribution`) et des jointures pour afficher une fiche.
 
 ### 5. Données Open Library incomplètes ou différentes du catalogue ?
-Proposition : le catalogue local fait foi. L'import ne remplit que les champs vides, jamais d'écrasement ; les fiches incomplètes sont marquées `needsReview`; en lot, une ligne en erreur n'arrête pas les autres et le rapport final liste succès / ignorés / erreurs.
+**Décision :** le catalogue local fait foi ; l'import ne remplit que les champs vides et marque les fiches incomplètes `needsReview`.
+**Pourquoi :** un bibliothécaire a pu corriger une fiche, et un import automatique ne doit pas annuler ce travail.
+**Compromis :** une fiche peut rester incomplète tant que personne ne la vérifie, et une erreur d'Open Library sur un champ vide est copiée telle quelle.
+**Statut d'implémentation :** à compléter en fin de projet (implémenté / modélisé seulement).
 
 ## Hypothèses métier (à ajuster)
 | Formule | Prêts simultanés | Durée | Prolongations | Réservations | Pénalité / jour |
@@ -34,3 +44,12 @@ Proposition : le catalogue local fait foi. L'import ne remplit que les champs vi
 - Un exemplaire rendu dans l'autre site y reste ; un transfert n'est créé que pour servir une réservation.
 - Pour une réservation servie après transfert, les 5 jours de mise de côté courent à partir de la réception.
 - Les montants sont des entiers en centimes ; le prix de remplacement est porté par l'édition.
+
+## Choix techniques
+- Environnement de développement : PHP et Composer dans Docker (pas d'installation locale), MySQL 8 en conteneur.
+- Cache Symfony hors du volume partagé (`APP_CACHE_DIR=/tmp/symfony-cache`) : le partage Windows/Docker le bloquait.
+- Tables `app_user`, `library_member`, `document_copy` : noms choisis pour éviter les mots réservés SQL.
+
+## Erreurs de l'IA rencontrées
+- Relations bidirectionnelles générées sans `inversedBy` (4 entités). Détecté par `doctrine:schema:validate`, corrigé avant le commit. Leçon : toujours valider avant de commiter.
+- Cache Symfony bloqué sur un volume partagé Windows/Docker. Corrigé par `APP_CACHE_DIR`. Leçon : ne pas mettre le cache dans un volume partagé.
