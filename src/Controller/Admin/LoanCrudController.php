@@ -2,8 +2,11 @@
 
 namespace App\Controller\Admin;
 
+use App\Entity\Copy;
 use App\Entity\Loan;
+use App\Entity\Member;
 use App\Exception\LendingException;
+use App\Form\CheckoutLoanType;
 use App\Service\LoanService;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
@@ -18,6 +21,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 class LoanCrudController extends AbstractCrudController
@@ -39,6 +43,10 @@ class LoanCrudController extends AbstractCrudController
 
     public function configureActions(Actions $actions): Actions
     {
+        $checkoutAction = Action::new('checkout', 'Prêter', 'fa fa-book-open')
+            ->createAsGlobalAction()
+            ->linkToCrudAction('checkout');
+
         $returnAction = Action::new('returnLoan', 'Rendre', 'fa fa-rotate-left')
             ->linkToCrudAction('returnLoan')
             ->renderAsForm()
@@ -58,8 +66,43 @@ class LoanCrudController extends AbstractCrudController
             ->displayIf(static fn (Loan $loan): bool => null === $loan->getReturnedAt());
 
         return $actions
+            ->remove(Crud::PAGE_INDEX, Action::NEW)
+            ->remove(Crud::PAGE_INDEX, Action::EDIT)
+            ->remove(Crud::PAGE_INDEX, Action::DELETE)
+            ->remove(Crud::PAGE_DETAIL, Action::EDIT)
+            ->remove(Crud::PAGE_DETAIL, Action::DELETE)
+            ->add(Crud::PAGE_INDEX, $checkoutAction)
             ->add(Crud::PAGE_INDEX, $returnAction)
             ->add(Crud::PAGE_INDEX, $renewAction);
+    }
+
+    #[AdminRoute(options: ['methods' => ['GET', 'POST']])]
+    public function checkout(AdminContext $context, Request $request): Response
+    {
+        $form = $this->createForm(CheckoutLoanType::class);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $member = $form->get('member')->getData();
+            $copy = $form->get('copy')->getData();
+            if (!$member instanceof Member || !$copy instanceof Copy) {
+                throw new \LogicException('Le formulaire de prêt doit fournir un adhérent et un exemplaire.');
+            }
+
+            try {
+                $this->loanService->checkout($member, $copy);
+                $this->addFlash('success', 'Le prêt a été créé.');
+
+                return $this->redirectToLoanList();
+            } catch (LendingException $exception) {
+                $this->addFlash('danger', sprintf('Impossible de créer le prêt : %s.', $exception->getMessage()));
+            }
+        }
+
+        return $this->render('admin/loan/checkout.html.twig', [
+            'form' => $form,
+            'loanListUrl' => $this->getLoanListUrl(),
+        ]);
     }
 
     #[AdminRoute(options: ['methods' => ['POST']])]
@@ -133,11 +176,14 @@ class LoanCrudController extends AbstractCrudController
 
     private function redirectToLoanList(): RedirectResponse
     {
-        return $this->redirect(
-            $this->adminUrlGenerator
-                ->setController(self::class)
-                ->setAction(Action::INDEX)
-                ->generateUrl(),
-        );
+        return $this->redirect($this->getLoanListUrl());
+    }
+
+    private function getLoanListUrl(): string
+    {
+        return $this->adminUrlGenerator
+            ->setController(self::class)
+            ->setAction(Action::INDEX)
+            ->generateUrl();
     }
 }

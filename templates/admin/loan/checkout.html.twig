@@ -1,0 +1,18 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Prêter un exemplaire{% endblock %}
+
+{% block main %}
+    <div class="content-panel">
+        <div class="content-panel-body">
+            {{ form_start(form) }}
+            {{ form_row(form.member) }}
+            {{ form_row(form.copy) }}
+            <div class="form-actions">
+                <twig:ea:Button variant="primary" type="submit">Prêter</twig:ea:Button>
+                <twig:ea:Button href="{{ loanListUrl }}" variant="secondary">Annuler</twig:ea:Button>
+            </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}
