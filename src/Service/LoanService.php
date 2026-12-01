@@ -22,11 +22,15 @@ use Psr\Clock\ClockInterface;
  */
 final class LoanService
 {
+    private readonly ReservationQueue $queue;
+
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly ClockInterface $clock,
         private readonly LendingPolicy $policy,
+        ?ReservationQueue $queue = null,
     ) {
+        $this->queue = $queue ?? new ReservationQueue($em, $clock);
     }
 
     /** @throws LendingException */
@@ -66,6 +70,7 @@ final class LoanService
 
     /**
      * Retour d'un exemplaire sur un site (pas forcément celui d'origine).
+     * Si une réservation attend cette édition, l'exemplaire est mis de côté (ON_HOLD) pour le premier de la file.
      * Retourne la pénalité de retard créée, ou null s'il n'y en a pas.
      *
      * @throws LendingException
@@ -84,9 +89,9 @@ final class LoanService
             $copy = $loan->getCopy();
             $copy->setCurrentSite($returnSite);
             if (CopyStatus::ON_LOAN === $copy->getStatus()) {
-                $copy->setStatus(CopyStatus::AVAILABLE);
+                // Suivant dans la file -> ON_HOLD + réservation READY ; personne -> AVAILABLE.
+                $this->queue->offer($copy);
             }
-            // La file d'attente (réservation suivante -> READY / ON_HOLD) sera branchée ici avec le change « réservations ».
 
             $cents = $this->policy->latePenaltyCents($loan, $now);
             if ($cents <= 0) {

@@ -14,6 +14,9 @@ final class LendingException extends \DomainException
     public const LOAN_OVERDUE = 'prêt en retard';
     public const RENEWALS_EXHAUSTED = 'plafond de prolongations atteint';
     public const SOMEONE_WAITING = 'document attendu par un autre adhérent';
+    public const RESERVATION_CEILING = 'plafond de réservations atteint';
+    public const RESERVATION_DUPLICATE = 'réservation déjà active sur cette édition';
+    public const ALREADY_BORROWED = 'édition déjà empruntée par l\'adhérent';
 
     public function __construct(private readonly string $errorCode)
     {
