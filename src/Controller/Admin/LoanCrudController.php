@@ -3,18 +3,95 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Loan;
+use App\Exception\LendingException;
+use App\Service\LoanService;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
+use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 class LoanCrudController extends AbstractCrudController
 {
+    private const RETURN_CSRF_TOKEN = 'loan-return';
+    private const RENEW_CSRF_TOKEN = 'loan-renew';
+
+    public function __construct(
+        private readonly LoanService $loanService,
+        private readonly CsrfTokenManagerInterface $csrfTokenManager,
+        private readonly AdminUrlGeneratorInterface $adminUrlGenerator,
+    ) {
+    }
+
     public static function getEntityFqcn(): string
     {
         return Loan::class;
+    }
+
+    public function configureActions(Actions $actions): Actions
+    {
+        $returnAction = Action::new('returnLoan', 'Rendre', 'fa fa-rotate-left')
+            ->linkToCrudAction('returnLoan')
+            ->renderAsForm()
+            ->setHtmlAttributes([
+                'name' => 'token',
+                'value' => $this->csrfTokenManager->getToken(self::RETURN_CSRF_TOKEN)->getValue(),
+            ])
+            ->displayIf(static fn (Loan $loan): bool => null === $loan->getReturnedAt());
+
+        $renewAction = Action::new('renewLoan', 'Prolonger', 'fa fa-calendar-plus')
+            ->linkToCrudAction('renewLoan')
+            ->renderAsForm()
+            ->setHtmlAttributes([
+                'name' => 'token',
+                'value' => $this->csrfTokenManager->getToken(self::RENEW_CSRF_TOKEN)->getValue(),
+            ])
+            ->displayIf(static fn (Loan $loan): bool => null === $loan->getReturnedAt());
+
+        return $actions
+            ->add(Crud::PAGE_INDEX, $returnAction)
+            ->add(Crud::PAGE_INDEX, $renewAction);
+    }
+
+    #[AdminRoute(options: ['methods' => ['POST']])]
+    public function returnLoan(AdminContext $context, Request $request): RedirectResponse
+    {
+        $loan = $this->getLoan($context);
+        $this->assertValidCsrfToken($request, self::RETURN_CSRF_TOKEN);
+
+        try {
+            $this->loanService->giveBack($loan, $loan->getCheckoutSite());
+            $this->addFlash('success', 'Le prêt a été rendu.');
+        } catch (LendingException $exception) {
+            $this->addFlash('danger', sprintf('Impossible de rendre le prêt : %s.', $exception->getMessage()));
+        }
+
+        return $this->redirectToLoanList();
+    }
+
+    #[AdminRoute(options: ['methods' => ['POST']])]
+    public function renewLoan(AdminContext $context, Request $request): RedirectResponse
+    {
+        $loan = $this->getLoan($context);
+        $this->assertValidCsrfToken($request, self::RENEW_CSRF_TOKEN);
+
+        try {
+            $this->loanService->renew($loan);
+            $this->addFlash('success', 'Le prêt a été prolongé.');
+        } catch (LendingException $exception) {
+            $this->addFlash('danger', sprintf('Impossible de prolonger le prêt : %s.', $exception->getMessage()));
+        }
+
+        return $this->redirectToLoanList();
     }
 
     public function configureCrud(Crud $crud): Crud
@@ -35,5 +112,32 @@ class LoanCrudController extends AbstractCrudController
             AssociationField::new('returnSite', 'Site de retour'),
             IntegerField::new('renewalsCount', 'Prolongations'),
         ];
+    }
+
+    private function getLoan(AdminContext $context): Loan
+    {
+        $loan = $context->getEntity()->getInstance();
+        if (!$loan instanceof Loan) {
+            throw new \LogicException('Le prêt associé à cette action est introuvable.');
+        }
+
+        return $loan;
+    }
+
+    private function assertValidCsrfToken(Request $request, string $tokenId): void
+    {
+        if (!$this->isCsrfTokenValid($tokenId, $request->request->getString('token'))) {
+            throw $this->createAccessDeniedException('Jeton CSRF invalide.');
+        }
+    }
+
+    private function redirectToLoanList(): RedirectResponse
+    {
+        return $this->redirect(
+            $this->adminUrlGenerator
+                ->setController(self::class)
+                ->setAction(Action::INDEX)
+                ->generateUrl(),
+        );
     }
 }
