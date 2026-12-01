@@ -1,0 +1,18 @@
+# À AJOUTER à la fin de openspec/config.yaml (généré par `openspec init`).
+context: |
+  Projet : application Symfony 7.4 / PHP 8.2+ / MySQL 8 de gestion d'un réseau de deux médiathèques (PFE Challenge EMC, sujet 4).
+  Lire AGENTS.md, docs/MODELE.md et docs/DECISIONS.md avant toute proposition.
+  Rédiger les artefacts en français ; garder les titres OpenSpec et les mots SHALL/MUST en anglais.
+  Chaque exigence doit pouvoir être vérifiée par un test PHPUnit.
+rules:
+  proposal:
+    - Rester sous 200 mots
+  tasks:
+    - Chaque tâche de test cite la règle testée
+    - La dernière section vérifie schema:validate, phpunit et lint:container
+operations:
+  apply:
+    guidance:
+      - Lancer les tests ciblés après chaque groupe de tâches, pas après chaque ligne
+      - Ne pas committer sans demande explicite
+      - Résumé final en 10 lignes maximum
