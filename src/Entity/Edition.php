@@ -67,6 +67,11 @@ class Edition
         return $this->id;
     }
 
+    public function __toString(): string
+    {
+        return ($this->title ?? '').($this->isbn ? ' ('.$this->isbn.')' : '');
+    }
+
     public function getIsbn(): ?string
     {
         return $this->isbn;

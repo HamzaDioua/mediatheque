@@ -30,6 +30,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->id;
     }
 
+    public function __toString(): string
+    {
+        return $this->email ?? '';
+    }
+
     public function setRoles(array $roles): static
     {
         $this->roles = $roles;

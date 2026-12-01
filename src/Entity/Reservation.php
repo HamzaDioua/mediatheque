@@ -49,6 +49,11 @@ class Reservation
         return $this->id;
     }
 
+    public function __toString(): string
+    {
+        return 'Réservation #'.$this->id;
+    }
+
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;

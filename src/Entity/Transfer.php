@@ -45,6 +45,11 @@ class Transfer
         return $this->id;
     }
 
+    public function __toString(): string
+    {
+        return 'Transfert #'.$this->id;
+    }
+
     public function getStatus(): TransferStatus
     {
         return $this->status;

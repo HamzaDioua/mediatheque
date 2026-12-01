@@ -38,6 +38,11 @@ class Copy
         return $this->id;
     }
 
+    public function __toString(): string
+    {
+        return $this->barcode ?? '';
+    }
+
     public function getBarcode(): string
     {
         return $this->barcode;

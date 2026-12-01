@@ -34,6 +34,11 @@ class Contribution
         return $this->id;
     }
 
+    public function __toString(): string
+    {
+        return 'Contribution #'.$this->id;
+    }
+
     public function getRole(): ContributionRole
     {
         return $this->role;

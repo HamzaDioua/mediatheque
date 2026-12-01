@@ -41,6 +41,11 @@ class Penalty
         return $this->id;
     }
 
+    public function __toString(): string
+    {
+        return 'Pénalité #'.$this->id;
+    }
+
     public function getAmountCents(): int
     {
         return $this->amountCents;

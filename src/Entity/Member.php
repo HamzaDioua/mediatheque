@@ -49,6 +49,11 @@ class Member
         return $this->id;
     }
 
+    public function __toString(): string
+    {
+        return trim(($this->firstName ?? '').' '.($this->lastName ?? '').' ('.($this->memberNumber ?? '').')');
+    }
+
     public function getMemberNumber(): string
     {
         return $this->memberNumber;

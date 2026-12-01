@@ -49,6 +49,11 @@ class Loan
         return $this->id;
     }
 
+    public function __toString(): string
+    {
+        return 'Prêt #'.$this->id;
+    }
+
     public function getLoanedAt(): \DateTimeImmutable
     {
         return $this->loanedAt;
