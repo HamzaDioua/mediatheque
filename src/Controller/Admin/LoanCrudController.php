@@ -48,21 +48,13 @@ class LoanCrudController extends AbstractCrudController
             ->linkToCrudAction('checkout');
 
         $returnAction = Action::new('returnLoan', 'Rendre', 'fa fa-rotate-left')
-            ->linkToCrudAction('returnLoan')
+            ->linkToUrl(fn (Loan $loan): string => $this->actionUrl('returnLoan', $loan, self::RETURN_CSRF_TOKEN))
             ->renderAsForm()
-            ->setHtmlAttributes([
-                'name' => 'token',
-                'value' => $this->csrfTokenManager->getToken(self::RETURN_CSRF_TOKEN)->getValue(),
-            ])
             ->displayIf(static fn (Loan $loan): bool => null === $loan->getReturnedAt());
 
         $renewAction = Action::new('renewLoan', 'Prolonger', 'fa fa-calendar-plus')
-            ->linkToCrudAction('renewLoan')
+            ->linkToUrl(fn (Loan $loan): string => $this->actionUrl('renewLoan', $loan, self::RENEW_CSRF_TOKEN))
             ->renderAsForm()
-            ->setHtmlAttributes([
-                'name' => 'token',
-                'value' => $this->csrfTokenManager->getToken(self::RENEW_CSRF_TOKEN)->getValue(),
-            ])
             ->displayIf(static fn (Loan $loan): bool => null === $loan->getReturnedAt());
 
         return $actions
@@ -169,9 +161,19 @@ class LoanCrudController extends AbstractCrudController
 
     private function assertValidCsrfToken(Request $request, string $tokenId): void
     {
-        if (!$this->isCsrfTokenValid($tokenId, $request->request->getString('token'))) {
+        if (!$this->isCsrfTokenValid($tokenId, $request->query->getString('token'))) {
             throw $this->createAccessDeniedException('Jeton CSRF invalide.');
         }
+    }
+
+    private function actionUrl(string $action, Loan $loan, string $tokenId): string
+    {
+        return $this->adminUrlGenerator
+            ->setController(self::class)
+            ->setAction($action)
+            ->setEntityId($loan->getId())
+            ->set('token', $this->csrfTokenManager->getToken($tokenId)->getValue())
+            ->generateUrl();
     }
 
     private function redirectToLoanList(): RedirectResponse
