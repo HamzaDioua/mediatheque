@@ -1,0 +1,36 @@
+name: mediatheque-prod
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: "0"
+      APP_SECRET: demo-only-mediatheque-secret
+      DATABASE_URL: "mysql://mediatheque:demo-password@db:3306/mediatheque?serverVersion=8.0&charset=utf8mb4"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: mediatheque
+      MYSQL_USER: mediatheque
+      MYSQL_PASSWORD: demo-password
+      MYSQL_ROOT_PASSWORD: demo-root-password
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping --host=127.0.0.1 --user=$${MYSQL_USER} --password=$${MYSQL_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    volumes:
+      - mediatheque_data:/var/lib/mysql
+
+volumes:
+  mediatheque_data:

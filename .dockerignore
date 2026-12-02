@@ -1,0 +1,10 @@
+.git
+.env*
+!.env
+vendor
+var
+tests
+.phpunit.cache
+phpunit.dist.xml
+public/assets
+assets/vendor
