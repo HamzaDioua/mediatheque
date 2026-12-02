@@ -13,7 +13,7 @@ services:
       APP_CACHE_DIR: "/tmp/symfony-cache"
     depends_on:
       - db
-    command: sleep infinity
+    command: sh -c "php bin/console asset-map:compile && sleep infinity"
   db:
     image: mysql:8.0
     environment:
