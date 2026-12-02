@@ -6,23 +6,23 @@ Ce fichier est chargé automatiquement par Copilot CLI. Il est la source de vér
 - Symfony 7.4, PHP 8.2+, MySQL 8, Doctrine ORM + migrations. Front : Twig (+ Turbo/Stimulus si utile).
 - Énoncé : `docs/enonce/sujet-4-mediatheque.md` et `docs/enonce/00-demarche.md`.
 - Modèle : `docs/MODELE.md`. Décisions et hypothèses : `docs/DECISIONS.md`. Lire ces deux fichiers avant de coder.
-- Spécifications OpenSpec : `openspec/changes/<nom>/` (en cours) et `openspec/specs/` (archivées). La spec d'un change fait foi pour les règles : un scénario = un test.
+- Le kit OpenSpec est dans `openspec-pack/changes/`. Après `openspec init`, les changes actifs sont copiés dans `openspec/changes/` et les specs archivées vont dans `openspec/specs/`. La spec d'un change fait foi pour les règles : un scénario = un test.
 - Si un point est ambigu : trancher, l'écrire (daté) dans `docs/DECISIONS.md`, continuer. Ne pas bloquer.
 
 ## Conventions de code
 - Identifiants (classes, propriétés, tables) en anglais ; interface utilisateur et documentation en français.
-- Contrôleurs fins. Toute règle métier vit dans `src/Service/` (une classe par cas d'usage : LoanService, ReturnService, RenewalService, ReservationService, PenaltyCalculator, TransferService). Aucune règle dans les contrôleurs, templates ou entités Doctrine.
+- Contrôleurs fins. Les règles métier vivent dans `src/Service/` ; suivre les services existants (`LoanService`, `LendingPolicy`, `ReservationService`, `ReservationQueue`, `PenaltyService`) et ne pas créer un service prévu par une ancienne spec sans vérifier le code. Aucune règle dans les contrôleurs, templates ou entités Doctrine.
 - Statuts = enums PHP backed (`src/Enum/`). Montants = entiers en centimes. Dates = `DateTimeImmutable`.
-- Jamais `new \DateTime()` / `now()` en dur : injecter `Symfony\Component\Clock\ClockInterface` (testable avec `MockClock`).
+- Jamais `new \DateTime()` / `now()` en dur en production : injecter `Psr\Clock\ClockInterface` (testable avec `Symfony\Component\Clock\MockClock`).
 - Toute opération qui modifie plusieurs entités = une transaction Doctrine. Prêt / retour / attribution de réservation : verrou pessimiste (`LockMode::PESSIMISTIC_WRITE`) sur l'exemplaire.
 - Erreurs métier = exceptions dédiées (`src/Exception/`), jamais de `return false` silencieux.
 - Sécurité : `access_control` + `#[IsGranted]` ; CSRF activé sur les formulaires ; jamais de secret dans le dépôt (`.env.local` est ignoré).
 
 ## Tests et vérifications (définition de « terminé »)
-Une tâche n'est terminée que si ces commandes passent, et la sortie doit être citée dans le résumé final :
-1. `php bin/console doctrine:schema:validate`
-2. `php bin/phpunit`
-3. `php bin/console lint:container` et `php bin/console lint:twig templates`
+Une tâche n'est terminée que si ces commandes passent dans le conteneur de développement (`compose.yaml`), et la sortie doit être citée dans le résumé final :
+1. `docker compose exec -T app php bin/console doctrine:schema:validate`
+2. `docker compose exec -T app php bin/phpunit -c phpunit.dist.xml`
+3. `docker compose exec -T app php bin/console lint:container` et `docker compose exec -T app php bin/console lint:twig templates`
 Chaque règle métier a au moins un test (cas nominal + cas refusé). Ne pas affaiblir un test pour le faire passer.
 
 ## Git

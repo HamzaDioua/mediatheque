@@ -1,6 +1,7 @@
 ## 1. Accès
-- [ ] 1.1 Authentification, hiérarchie de rôles, `access_control`
-- [ ] 1.2 Tests d'accès par rôle et d'isolation entre adhérents
+- [x] 1.1 Authentification, hiérarchie de rôles, `access_control`
+- [x] 1.2 Tests d'accès au back-office selon les rôles
+- [ ] 1.3 Tests d'isolation des données entre adhérents
 
 ## 2. Catalogue
 - [ ] 2.1 Page catalogue publique, recherche (titre, auteur, ISBN, support, site) et disponibilité
@@ -14,4 +15,4 @@
 - [ ] 4.2 Tests sur jeu de données connu
 
 ## 5. Vérification
-- [ ] 5.1 schema:validate, phpunit, lint:container, lint:twig verts
+- [x] 5.1 schema:validate, phpunit, lint:container, lint:twig verts

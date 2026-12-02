@@ -13,4 +13,4 @@
 - [ ] 3.2 Affichage du rapport
 
 ## 4. Vérification
-- [ ] 4.1 schema:validate, phpunit, lint:container verts
+- [x] 4.1 schema:validate, phpunit, lint:container, lint:twig verts

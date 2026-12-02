@@ -1,7 +1,7 @@
 ## Approche
 - Chaque cas d'usage = une méthode transactionnelle d'un service ; le verrou `PESSIMISTIC_WRITE` est pris sur la ligne `Copy` avant toute vérification de statut.
-- Le temps vient de `ClockInterface` (jamais `new DateTime`).
-- Les refus sont des exceptions typées (`LoanLimitReached`, `MemberNotEligible`, `CopyNotAvailable`, `RenewalNotAllowed`).
+- Le temps vient de `Psr\Clock\ClockInterface` (testable avec `Symfony\Component\Clock\MockClock`, jamais `new DateTime` en production).
+- Les refus métier utilisent `LendingException` avec un code de refus dédié.
 - Un prêt « en cours » est un `Loan` dont `returnedAt` est nul.
 
 ## Décisions

@@ -8,4 +8,6 @@
 - [ ] 2.3 Tests du scénario complet
 
 ## 3. Vérification
-- [ ] 3.1 schema:validate, phpunit, lint:container verts
+- [x] 3.1 schema:validate, phpunit, lint:container, lint:twig verts
+
+> L'entité `Transfer` et son CRUD existent, mais le service métier et les transitions ne sont pas encore implémentés.

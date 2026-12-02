@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Note conceptuelle — Réseau de médiathèques</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 13mm 14mm;
+        }
+
+        :root {
+            color: #23332c;
+            font-family: "Segoe UI", Arial, sans-serif;
+            font-size: 10pt;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            line-height: 1.45;
+        }
+
+        header {
+            margin-bottom: 7mm;
+            padding: 8mm 9mm;
+            border-radius: 4mm;
+            background: #184f3d;
+            color: #fff;
+        }
+
+        .eyebrow {
+            margin: 0 0 2mm;
+            color: #b7d7c6;
+            font-size: 8pt;
+            font-weight: 700;
+            letter-spacing: 1.1pt;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 24pt;
+            letter-spacing: -0.5pt;
+        }
+
+        .subtitle {
+            margin: 2mm 0 0;
+            color: #e2eee7;
+            font-size: 10pt;
+        }
+
+        .lead {
+            margin: 0 0 6mm;
+            padding-left: 4mm;
+            border-left: 2px solid #75a88d;
+            color: #3c5548;
+            font-size: 11pt;
+            font-weight: 600;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5mm;
+        }
+
+        section {
+            break-inside: avoid;
+            margin: 0 0 5mm;
+        }
+
+        h2 {
+            margin: 0 0 1.5mm;
+            color: #21664f;
+            font-size: 11pt;
+        }
+
+        p {
+            margin: 0;
+        }
+
+        .wide {
+            grid-column: 1 / -1;
+        }
+
+        .next {
+            padding: 4mm 5mm;
+            border: 1px solid #d5e4d9;
+            border-radius: 3mm;
+            background: #f2f7f3;
+        }
+
+        footer {
+            margin-top: 1mm;
+            padding-top: 3mm;
+            border-top: 1px solid #dce5de;
+            color: #718078;
+            font-size: 8pt;
+        }
+
+        @media print {
+            body {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <p class="eyebrow">PFE Challenge EMC · Sujet 4</p>
+        <h1>Réseau de médiathèques</h1>
+        <p class="subtitle">Note conceptuelle — démarche, choix et perspectives</p>
+    </header>
+
+    <p class="lead">
+        L’enjeu est de faire circuler les documents entre plusieurs sites tout en gardant des règles fiables pour les prêts, les retours et les réservations.
+    </p>
+
+    <div class="grid">
+        <section>
+            <h2>Pourquoi ce sujet ?</h2>
+            <p>
+                J’ai retenu ce sujet parce qu’il transforme un besoin concret de service public en un problème de conception riche : le catalogue ne suffit pas, il faut aussi suivre chaque exemplaire, son site, son emprunteur et son historique. Le contexte multi-sites rend visibles les conséquences de chaque décision métier.
+            </p>
+        </section>
+
+        <section>
+            <h2>Comprendre et découper le besoin</h2>
+            <p>
+                J’ai séparé l’œuvre, l’édition et l’exemplaire, puis identifié les parcours principaux : emprunter, rendre, prolonger, réserver et gérer une pénalité. Chaque règle importante est traitée comme un scénario à vérifier, notamment les plafonds, les refus et l’ordre de la file de réservation.
+            </p>
+        </section>
+
+        <section>
+            <h2>Choix de conception</h2>
+            <p>
+                L’application repose sur Symfony, Doctrine et MySQL. Les statuts sont des enums, les montants des entiers en centimes et les dates sont testables grâce à une horloge injectée. Les règles métier sont regroupées dans des services ; les opérations de circulation utilisent des transactions. Twig et EasyAdmin fournissent l’interface de gestion, protégée par des rôles.
+            </p>
+        </section>
+
+        <section>
+            <h2>Ordre de travail et place de l’IA</h2>
+            <p>
+                J’ai commencé par le modèle, les données de démonstration et le back-office, avant les règles de prêt, les pénalités et les réservations. Cette semaine, j’ai mené le projet en parallèle de deux contrôles prévus vendredi, de projets de fin de module et de comptes rendus de TP ; cette contrainte m’a conduit à prioriser le cœur fonctionnel et à signaler clairement le reste à faire. L’IA m’a aidé à explorer le code, produire des changements et mettre les documents en cohérence. Je ne l’ai pas considérée comme une source de vérité : les décisions ont été vérifiées par les tests, la validation Doctrine et les linters.
+            </p>
+        </section>
+
+        <section class="wide next">
+            <h2>Avec une semaine de plus</h2>
+            <p>
+                Je développerais le catalogue public et l’espace personnel des adhérents, avec des tests d’isolation des données. Je compléterais ensuite le cycle métier des transferts entre sites, puis l’import Open Library, en testant les erreurs réseau et les données incomplètes. Ces fonctionnalités restent à faire ; le retour d’un exemplaire dans un autre site, lui, est déjà disponible.
+            </p>
+        </section>
+    </div>
+
+    <footer>
+        Réseau de médiathèques · Prototype Symfony · État d’implémentation détaillé dans le README du projet
+    </footer>
+</body>
+</html>

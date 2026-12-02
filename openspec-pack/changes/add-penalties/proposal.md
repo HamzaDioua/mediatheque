@@ -7,4 +7,4 @@ Les retards, pertes et dégradations doivent être sanctionnés de façon traça
 - Paiement ou annulation d'une pénalité par un bibliothécaire.
 
 ## Impact
-- Capability : `penalties`. Code : `PenaltyCalculator`, extension de `ReturnService`, `CopyConditionService`.
+- Capability : `penalties`. Code actuel : calcul de retard dans `LendingPolicy`, enregistrement au retour par `LoanService`, perte, dégradation et règlement par `PenaltyService`.

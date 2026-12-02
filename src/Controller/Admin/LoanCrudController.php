@@ -5,8 +5,10 @@ namespace App\Controller\Admin;
 use App\Entity\Copy;
 use App\Entity\Loan;
 use App\Entity\Member;
+use App\Entity\Site;
 use App\Exception\LendingException;
 use App\Form\CheckoutLoanType;
+use App\Form\ReturnLoanType;
 use App\Service\LoanService;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
@@ -49,7 +51,6 @@ class LoanCrudController extends AbstractCrudController
 
         $returnAction = Action::new('returnLoan', 'Rendre', 'fa fa-rotate-left')
             ->linkToUrl(fn (Loan $loan): string => $this->actionUrl('returnLoan', $loan, self::RETURN_CSRF_TOKEN))
-            ->renderAsForm()
             ->displayIf(static fn (Loan $loan): bool => null === $loan->getReturnedAt());
 
         $renewAction = Action::new('renewLoan', 'Prolonger', 'fa fa-calendar-plus')
@@ -97,20 +98,37 @@ class LoanCrudController extends AbstractCrudController
         ]);
     }
 
-    #[AdminRoute(options: ['methods' => ['POST']])]
-    public function returnLoan(AdminContext $context, Request $request): RedirectResponse
+    #[AdminRoute(options: ['methods' => ['GET', 'POST']])]
+    public function returnLoan(AdminContext $context, Request $request): Response
     {
         $loan = $this->getLoan($context);
         $this->assertValidCsrfToken($request, self::RETURN_CSRF_TOKEN);
+        $form = $this->createForm(ReturnLoanType::class, null, [
+            'default_site' => $loan->getCheckoutSite(),
+        ]);
+        $form->handleRequest($request);
 
-        try {
-            $this->loanService->giveBack($loan, $loan->getCheckoutSite());
-            $this->addFlash('success', 'Le prêt a été rendu.');
-        } catch (LendingException $exception) {
-            $this->addFlash('danger', sprintf('Impossible de rendre le prêt : %s.', $exception->getMessage()));
+        if ($form->isSubmitted() && $form->isValid()) {
+            $returnSite = $form->get('site')->getData();
+            if (!$returnSite instanceof Site) {
+                throw new \LogicException('Le formulaire de retour doit fournir un site.');
+            }
+
+            try {
+                $this->loanService->giveBack($loan, $returnSite);
+                $this->addFlash('success', 'Le prêt a été rendu.');
+
+                return $this->redirectToLoanList();
+            } catch (LendingException $exception) {
+                $this->addFlash('danger', sprintf('Impossible de rendre le prêt : %s.', $exception->getMessage()));
+            }
         }
 
-        return $this->redirectToLoanList();
+        return $this->render('admin/loan/return.html.twig', [
+            'form' => $form,
+            'loan' => $loan,
+            'loanListUrl' => $this->getLoanListUrl(),
+        ]);
     }
 
     #[AdminRoute(options: ['methods' => ['POST']])]

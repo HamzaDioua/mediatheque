@@ -1,0 +1,21 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Enregistrer un retour{% endblock %}
+
+{% block main %}
+    <div class="content-panel">
+        <div class="content-panel-body">
+            <p>
+                Exemplaire {{ loan.copy.barcode }} emprunté par {{ loan.member }}.
+                Le site de prêt est sélectionné par défaut ; vous pouvez choisir un autre site.
+            </p>
+            {{ form_start(form, {action: app.request.uri}) }}
+            {{ form_row(form.site) }}
+            <div class="form-actions">
+                <twig:ea:Button variant="primary" type="submit">Confirmer le retour</twig:ea:Button>
+                <twig:ea:Button href="{{ loanListUrl }}" variant="secondary">Annuler</twig:ea:Button>
+            </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

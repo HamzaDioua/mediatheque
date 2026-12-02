@@ -1,5 +1,7 @@
 # Plan 48 h — sujet 4 (échéance : mercredi 2 décembre, 22h00 Maroc → visez 20h00)
 
+> Plan initial : les objectifs et étapes ci-dessous décrivent ce qui était prévu. L'état livré est résumé dans `README.md` ; les comptes et consignes de lancement à jour sont dans `INSTALL.md`.
+
 ## Principes d'économie et de fiabilité
 1. **Un prompt = une tranche livrable**, vérifiable et committable. Gros prompts précis plutôt que beaucoup de petits : sur un quota limité, c'est le nombre de requêtes qui compte.
 2. **Zéro IA pour le mécanique** : `composer create-project`, `composer require`, `make:*`, `git`. Gratuit et fiable.
@@ -57,7 +59,7 @@ services:
 volumes:
   db_data:
 ```
-Dans `.env.local` (non versionné) : `DATABASE_URL="mysql://root:root@127.0.0.1:3306/mediatheque?serverVersion=8.0&charset=utf8mb4"`. Copiez `.env` vers `.env.example` (sans secret).
+Dans `.env.local` (non versionné) : `DATABASE_URL="mysql://root:root@127.0.0.1:3306/mediatheque?serverVersion=8.0&charset=utf8mb4"`. Ne copiez pas `.env` tel quel vers `.env.example` ; un éventuel fichier d'exemple ne doit contenir que des valeurs fictives ou des placeholders. Dans le dépôt actuel, `compose.yaml` fournit la configuration du conteneur de développement.
 ```cmd
 docker compose up -d db
 git add -A
@@ -82,7 +84,7 @@ Vérifiez la migration à la main (lisez le SQL), puis commit `[ia] feat: modèl
 
 ### Prompt 1b — données de démonstration
 ```
-Crée des fixtures DoctrineFixturesBundle + Faker (locale fr_FR) : 2 sites, 3 formules (voir DECISIONS.md), ~40 contributeurs, ~250 œuvres, ~350 éditions (livres, BD, DVD), ~600 exemplaires répartis sur les 2 sites, ~120 adhérents, des prêts passés, des prêts en cours dont certains en retard, quelques réservations en file d'attente, un transfert en cours, un exemplaire perdu et un abîmé. Seed fixe pour des données reproductibles. Comptes : admin@mediatheque.test, biblio@mediatheque.test, membre@mediatheque.test (mot de passe documenté dans INSTALL.md, hash correct). Les données doivent respecter les règles (pas de prêt sur un exemplaire déjà prêté).
+Crée des fixtures DoctrineFixturesBundle + Faker (locale fr_FR) : 3 sites, 3 formules (voir DECISIONS.md), des œuvres, éditions (livres, BD, DVD) et exemplaires répartis sur les sites, 60 adhérents, des prêts passés, des prêts en cours dont certains en retard, quelques réservations en file d'attente, un transfert en cours, un exemplaire perdu et un abîmé. Seed fixe pour des données reproductibles. Comptes : admin@mediatheque.test, bibliothecaire@mediatheque.test, adherent@mediatheque.test (mot de passe documenté dans INSTALL.md, hash correct). Les données doivent respecter les règles (pas de prêt sur un exemplaire déjà prêté).
 Vérifie : doctrine:fixtures:load puis requêtes de contrôle de cohérence. Résumé en 10 lignes.
 ```
 
@@ -114,7 +116,7 @@ Commit `[ia] test: règles métier niveau 2 (rouge)`.
 
 ### Prompt 2b — implémentation (agent `symfony-dev`, en mode plan)
 ```
-Utilise l'agent symfony-dev. Implémente dans src/Service les services (LoanService, ReturnService, RenewalService, ReservationService, PenaltyCalculator, TransferService) et exceptions métier pour faire passer les tests de tests/ SANS les modifier. Transactions et verrou pessimiste sur l'exemplaire (voir AGENTS.md). Si un test te paraît faux, arrête-toi et explique.
+Utilise l'agent symfony-dev. Implémente uniquement les règles encore manquantes en réutilisant les services présents (`LoanService`, `LendingPolicy`, `ReservationService`, `ReservationQueue`, `PenaltyService`) et les exceptions métier ; ne réécris pas les règles déjà couvertes. Les transferts métier restent une tranche séparée (`add-site-transfers`). Transactions et verrou pessimiste selon `AGENTS.md`. Si un test te paraît faux, arrête-toi et explique.
 Définition de « terminé » d'AGENTS.md ; cite les résultats réels.
 ```
 

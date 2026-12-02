@@ -1,5 +1,7 @@
 # Plan adapté à vos créneaux
 
+> Plan initial de travail ; il ne décrit pas l'état livré. Voir `README.md` pour les fonctionnalités présentes et celles qui restent à faire.
+
 Créneaux : **A** = nuit du 30/11 (2 h) · **B** = mardi 1/12 (2 h) · **C** = soirée du mercredi 2/12 (envoi avant 22h00 ; visez 21h00).
 Total : environ 6 h. On ne fera pas les 5 niveaux à fond : on sécurise d'abord les points les plus rentables.
 
@@ -28,7 +30,7 @@ Total : environ 6 h. On ne fera pas les 5 niveaux à fond : on sécurise d'abord
 | Min | Tâche |
 |---|---|
 | 0–20 | Back-office EasyAdmin (1c), commit |
-| 20–65 | `add-lending-rules` : tests des scénarios puis `LoanService`, `ReturnService`, `RenewalService`, commit |
+| 20–65 | `add-lending-rules` : tests des scénarios puis `LoanService` et `LendingPolicy`, commit |
 | 65–90 | `add-penalties` : calcul, perte, dégradation, tests, commit |
 | 90–120 | `add-reservation-queue` : file, attribution au retour, expiration, tests, commit |
 **Fin du créneau B** : tests verts pour prêt, retour, prolongation, pénalités, réservations. Les transferts se limitent à ce que la réservation exige (exemplaire dans l'autre site) ; le détail de `add-site-transfers` passe en « reste à faire » dans le README.

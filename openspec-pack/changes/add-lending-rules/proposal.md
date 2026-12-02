@@ -10,4 +10,4 @@ Le cœur du métier : prêter et récupérer des documents en respectant les rè
 
 ## Impact
 - Capability : `lending`.
-- Code : `src/Service/LoanService`, `ReturnService`, `RenewalService`, exceptions métier.
+- Code actuel : `LoanService` pour les prêts, retours et prolongations, `LendingPolicy` pour les règles pures et `LendingException` pour les refus métier.

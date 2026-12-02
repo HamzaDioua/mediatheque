@@ -50,7 +50,7 @@ Lancez `copilot` à la racine du projet (là où se trouve `AGENTS.md`). Il char
 
 - **Prompt** : écrivez en langage naturel. Soyez précis sur l'objectif, les fichiers à lire et le critère de fin.
 - **`@fichier`** : désigne un fichier à inclure (ex. `@docs/MODELE.md`). Citez uniquement ce qui est utile : chaque fichier lu coûte des crédits.
-- **`!commande`** : exécute une commande shell sans appeler le modèle, donc gratuitement (ex. `!git status`, `!php bin/phpunit`).
+- **`!commande`** : exécute une commande shell sans appeler le modèle, donc gratuitement (ex. `!git status`, `!docker compose exec -T app php bin/phpunit -c phpunit.dist.xml`).
 - **Shift+Tab** : bascule en mode plan (l'agent propose un plan sans modifier le code). Lisez le plan, corrigez-le, puis demandez l'exécution.
 - **`/compact`** : résume la conversation pour alléger le contexte. À faire entre deux tranches.
 - **`/agent`** : liste vos agents personnalisés (`architect`, `symfony-dev`, `tester`, `reviewer`). Si la commande ne répond pas, tapez `/help` pour la forme exacte dans votre version.
@@ -118,13 +118,14 @@ Exemple avec `add-lending-rules` :
 1. **Relire la spec** (5 min, vous-même) : `openspec show add-lending-rules`. Ajustez les chiffres si vous avez changé vos décisions, puis `openspec validate add-lending-rules --strict`. Mettez `docs/DECISIONS.md` en cohérence.
 2. **Nouvelle session propre** : `copilot`, puis `/compact` si vous continuez une session.
 3. **Plan** (Shift+Tab) : « Lis AGENTS.md et openspec/changes/add-lending-rules. Propose le plan d'implémentation en 10 lignes. » Corrigez-le si besoin.
-4. **Tests d'abord** : « Écris les tests PHPUnit de chaque scénario de specs/lending/spec.md, sans lire src/Service. Ils doivent échouer. » Lancez `!php bin/phpunit` pour confirmer le rouge. Commit `[ia] test: scénarios du prêt (rouge)`.
+4. **Tests d'abord** : « Écris les tests PHPUnit de chaque scénario de specs/lending/spec.md, sans lire src/Service. Ils doivent échouer. » Lancez `!docker compose exec -T app php bin/phpunit -c phpunit.dist.xml` pour confirmer le rouge. Commit `[ia] test: scénarios du prêt (rouge)`.
 5. **Implémentation** : « Applique le change add-lending-rules : implémente tasks.md jusqu'à ce que les tests passent, sans modifier les tests. » (ou `/openspec-apply-change add-lending-rules`).
 6. **Vérifications vous-même** :
    ```cmd
-   php bin/console doctrine:schema:validate
-   php bin/phpunit
-   php bin/console lint:container
+   docker compose exec -T app php bin/console doctrine:schema:validate
+   docker compose exec -T app php bin/phpunit -c phpunit.dist.xml
+   docker compose exec -T app php bin/console lint:container
+   docker compose exec -T app php bin/console lint:twig templates
    ```
 7. **Relire le diff** : `git diff`. Cherchez un test affaibli, une règle absente, un `new DateTime`, une logique dans un contrôleur. Si quelque chose vous échappe, copiez le diff dans le chat Claude pour une relecture.
 8. **Commit et push** : `git add -A`, `git commit -m "[ia] feat: prêt, retour, prolongation (add-lending-rules)"`, `git push`.
@@ -161,7 +162,7 @@ Variante économique : à l'étape 4–5, c'est moi qui écris tests et services
 
 ## 11. Check-list avant envoi (mardi/mercredi, objectif 20h00)
 - [ ] Dépôt public, historique intact, dernier commit poussé
-- [ ] `README.md`, `INSTALL.md`, `docs/MODELE.md`, `docs/DECISIONS.md` (vos réponses aux 5 questions), `.env.example`
+- [ ] `README.md`, `INSTALL.md`, `docs/MODELE.md`, `docs/DECISIONS.md` (vos réponses aux 5 questions), variables d'environnement cohérentes avec `compose*.yaml`
 - [ ] `docker compose up` testé sur un dossier neuf
 - [ ] Tests verts, `schema:validate` vert
 - [ ] Note conceptuelle d'une page en PDF
